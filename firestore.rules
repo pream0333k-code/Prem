@@ -1,0 +1,306 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserDeviceProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        data.wallpaperId is string && data.wallpaperId in ['aurora', 'sydney', 'obsidian'] &&
+        data.country is string && data.country.size() >= 1 && data.country.size() <= 80 &&
+        data.locale is string && data.locale.size() >= 1 && data.locale.size() <= 40 &&
+        data.language is string && data.language.size() >= 1 && data.language.size() <= 80 &&
+        data.timeZoneId is string && data.timeZoneId.size() >= 1 && data.timeZoneId.size() <= 80 &&
+        data.dateFormat is string && data.dateFormat in ['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD'] &&
+        data.use24Hour is bool &&
+        data.currencyCode is string && data.currencyCode.size() >= 1 && data.currencyCode.size() <= 12 &&
+        data.tempUnit is string && data.tempUnit in ['Fahrenheit', 'Celsius'] &&
+        data.measurementSystem is string && data.measurementSystem.size() >= 1 && data.measurementSystem.size() <= 60 &&
+        data.numberFormat is string && data.numberFormat.size() >= 1 && data.numberFormat.size() <= 40 &&
+        data.soundEnabled is bool &&
+        data.darkMode is bool &&
+        data.frameMode is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() <= 200 &&
+        data.content is string && data.content.size() <= 20000 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.pinned is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidContact(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        (!('company' in data) || (data.company is string && data.company.size() <= 120)) &&
+        data.favorite is bool &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBookmark(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.url is string && data.url.size() >= 1 && data.url.size() <= 1000 &&
+        data.folder is string && data.folder.size() >= 1 && data.folder.size() <= 60 &&
+        data.pinnedToHome is bool &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCalcHistory(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.expression is string && data.expression.size() >= 1 && data.expression.size() <= 400 &&
+        data.result is string && data.result.size() >= 1 && data.result.size() <= 120 &&
+        data.mode is string && data.mode in ['STANDARD', 'SCIENTIFIC'] &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCalendarEvent(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.dateIso is string && data.dateIso.size() == 10 && data.dateIso.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 30 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+        data.reminderMinutes is int && data.reminderMinutes >= 0 && data.reminderMinutes <= 10080 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAlarm(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.hour is int && data.hour >= 0 && data.hour <= 23 &&
+        data.minute is int && data.minute >= 0 && data.minute <= 59 &&
+        data.label is string && data.label.size() <= 100 &&
+        data.enabled is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVirtualFile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 180 &&
+        data.folderPath is string && data.folderPath.size() >= 1 && data.folderPath.size() <= 400 &&
+        data.entryType is string && data.entryType in ['FOLDER', 'FILE'] &&
+        data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 120 &&
+        data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 104857600 &&
+        (!('contentText' in data) || (data.contentText is string && data.contentText.size() <= 50000)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCallLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 120 &&
+        data.phoneNumber is string && data.phoneNumber.size() >= 1 && data.phoneNumber.size() <= 40 &&
+        data.direction is string && data.direction in ['OUTGOING', 'INCOMING', 'MISSED'] &&
+        data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.threadKey is string && data.threadKey.size() >= 1 && data.threadKey.size() <= 160 &&
+        data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 120 &&
+        data.recipientAddress is string && data.recipientAddress.size() >= 1 && data.recipientAddress.size() <= 160 &&
+        (!('subject' in data) || (data.subject is string && data.subject.size() <= 200)) &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 10000 &&
+        data.channel is string && data.channel in ['SMS_SIM', 'APP_MAIL'] &&
+        data.outgoing is bool &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'wallpaperId', 'country', 'locale', 'language', 'timeZoneId',
+          'dateFormat', 'use24Hour', 'currencyCode', 'tempUnit', 'measurementSystem',
+          'numberFormat', 'soundEnabled', 'darkMode', 'frameMode', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'email', 'wallpaperId', 'country', 'locale', 'language',
+          'timeZoneId', 'dateFormat', 'use24Hour', 'currencyCode', 'tempUnit',
+          'measurementSystem', 'numberFormat', 'soundEnabled', 'darkMode', 'frameMode',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserDeviceProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserDeviceProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'wallpaperId', 'country', 'locale', 'language',
+          'timeZoneId', 'dateFormat', 'use24Hour', 'currencyCode', 'tempUnit',
+          'measurementSystem', 'numberFormat', 'soundEnabled', 'darkMode', 'frameMode',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(noteId) &&
+          incoming().keys().hasAll(['userId', 'title', 'content', 'category', 'pinned', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'content', 'category', 'pinned', 'createdAt', 'updatedAt']) &&
+          isValidNote(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(noteId) &&
+          isValidNote(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'category', 'pinned', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /contacts/{contactId} {
+        allow get: if isOwner(userId) && isValidId(contactId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(contactId) &&
+          incoming().keys().hasAll(['userId', 'name', 'phone', 'favorite', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'phone', 'email', 'company', 'favorite', 'notes', 'createdAt', 'updatedAt']) &&
+          isValidContact(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(contactId) &&
+          isValidContact(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'email', 'company', 'favorite', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(contactId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(bookmarkId) &&
+          incoming().keys().hasAll(['userId', 'title', 'url', 'folder', 'pinnedToHome', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'url', 'folder', 'pinnedToHome', 'createdAt']) &&
+          isValidBookmark(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(bookmarkId) &&
+          isValidBookmark(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'url', 'folder', 'pinnedToHome']);
+        allow delete: if isOwner(userId) && isValidId(bookmarkId);
+      }
+
+      match /calc_history/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(entryId) &&
+          incoming().keys().hasAll(['userId', 'expression', 'result', 'mode', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'expression', 'result', 'mode', 'createdAt']) &&
+          isValidCalcHistory(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /events/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(eventId) &&
+          incoming().keys().hasAll(['userId', 'title', 'dateIso', 'timeLabel', 'reminderMinutes', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'dateIso', 'timeLabel', 'description', 'reminderMinutes', 'createdAt', 'updatedAt']) &&
+          isValidCalendarEvent(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(eventId) &&
+          isValidCalendarEvent(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateIso', 'timeLabel', 'description', 'reminderMinutes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      match /alarms/{alarmId} {
+        allow get: if isOwner(userId) && isValidId(alarmId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(alarmId) &&
+          incoming().keys().hasAll(['userId', 'hour', 'minute', 'label', 'enabled', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'hour', 'minute', 'label', 'enabled', 'createdAt', 'updatedAt']) &&
+          isValidAlarm(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(alarmId) &&
+          isValidAlarm(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['hour', 'minute', 'label', 'enabled', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(alarmId);
+      }
+
+      match /files/{fileId} {
+        allow get: if isOwner(userId) && isValidId(fileId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(fileId) &&
+          incoming().keys().hasAll(['userId', 'name', 'folderPath', 'entryType', 'mimeType', 'sizeBytes', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'folderPath', 'entryType', 'mimeType', 'sizeBytes', 'contentText', 'createdAt', 'updatedAt']) &&
+          isValidVirtualFile(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(fileId) &&
+          isValidVirtualFile(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'folderPath', 'mimeType', 'sizeBytes', 'contentText', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(fileId);
+      }
+
+      match /call_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+          incoming().keys().hasAll(['userId', 'contactName', 'phoneNumber', 'direction', 'durationSec', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'contactName', 'phoneNumber', 'direction', 'durationSec', 'createdAt']) &&
+          isValidCallLog(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(messageId) &&
+          incoming().keys().hasAll(['userId', 'threadKey', 'recipientName', 'recipientAddress', 'body', 'channel', 'outgoing', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'threadKey', 'recipientName', 'recipientAddress', 'subject', 'body', 'channel', 'outgoing', 'createdAt']) &&
+          isValidMessage(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+  }
+}

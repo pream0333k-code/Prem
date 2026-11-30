@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "UserDeviceProfile": {
+      "title": "UserDeviceProfile",
+      "description": "Authenticated user's virtual smartphone regional configuration, display preferences, and device state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "User email address" },
+        "wallpaperId": { "type": "string", "enum": ["aurora", "sydney", "obsidian"] },
+        "country": { "type": "string" },
+        "locale": { "type": "string" },
+        "language": { "type": "string" },
+        "timeZoneId": { "type": "string" },
+        "dateFormat": { "type": "string", "enum": ["MM/DD/YYYY", "DD/MM/YYYY", "YYYY-MM-DD"] },
+        "use24Hour": { "type": "boolean" },
+        "currencyCode": { "type": "string" },
+        "tempUnit": { "type": "string", "enum": ["Fahrenheit", "Celsius"] },
+        "measurementSystem": { "type": "string" },
+        "numberFormat": { "type": "string" },
+        "soundEnabled": { "type": "boolean" },
+        "darkMode": { "type": "boolean" },
+        "frameMode": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "wallpaperId", "country", "locale", "language", "timeZoneId", "dateFormat", "use24Hour", "currencyCode", "tempUnit", "measurementSystem", "numberFormat", "soundEnabled", "darkMode", "frameMode", "createdAt", "updatedAt"]
+    },
+    "NoteItem": {
+      "title": "NoteItem",
+      "description": "User note created in the virtual Notes app.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "content", "category", "pinned", "createdAt", "updatedAt"]
+    },
+    "ContactItem": {
+      "title": "ContactItem",
+      "description": "Contact record in the virtual Contacts app.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "company": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "phone", "favorite", "createdAt", "updatedAt"]
+    },
+    "BookmarkItem": {
+      "title": "BookmarkItem",
+      "description": "Saved browser bookmark or installed web app shortcut.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "folder": { "type": "string" },
+        "pinnedToHome": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "url", "folder", "pinnedToHome", "createdAt"]
+    },
+    "CalcHistoryItem": {
+      "title": "CalcHistoryItem",
+      "description": "Saved calculation entry from standard or scientific calculator.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "expression": { "type": "string" },
+        "result": { "type": "string" },
+        "mode": { "type": "string", "enum": ["STANDARD", "SCIENTIFIC"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "expression", "result", "mode", "createdAt"]
+    },
+    "CalendarEventItem": {
+      "title": "CalendarEventItem",
+      "description": "Calendar event or reminder in the virtual Calendar app.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "timeLabel": { "type": "string" },
+        "description": { "type": "string" },
+        "reminderMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "dateIso", "timeLabel", "reminderMinutes", "createdAt", "updatedAt"]
+    },
+    "AlarmItem": {
+      "title": "AlarmItem",
+      "description": "Alarm entry in the virtual Clock app.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "hour": { "type": "integer" },
+        "minute": { "type": "integer" },
+        "label": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "hour", "minute", "label", "enabled", "createdAt", "updatedAt"]
+    },
+    "VirtualFileItem": {
+      "title": "VirtualFileItem",
+      "description": "Virtual file or folder entry in File Manager.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "folderPath": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["FOLDER", "FILE"] },
+        "mimeType": { "type": "string" },
+        "sizeBytes": { "type": "integer" },
+        "contentText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "folderPath", "entryType", "mimeType", "sizeBytes", "createdAt", "updatedAt"]
+    },
+    "CallLogItem": {
+      "title": "CallLogItem",
+      "description": "Dial history log entry in the virtual Phone app.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contactName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "direction": { "type": "string", "enum": ["OUTGOING", "INCOMING", "MISSED"] },
+        "durationSec": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contactName", "phoneNumber", "direction", "durationSec", "createdAt"]
+    },
+    "MessageItem": {
+      "title": "MessageItem",
+      "description": "Conversation message in the virtual Messages / App Mail workspace.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "threadKey": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "recipientAddress": { "type": "string" },
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "channel": { "type": "string", "enum": ["SMS_SIM", "APP_MAIL"] },
+        "outgoing": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "threadKey", "recipientName", "recipientAddress", "body", "channel", "outgoing", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserDeviceProfile" },
+      "description": "User virtual device profile, regional settings, and display preferences."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/NoteItem" },
+      "description": "User notes collection."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/ContactItem" },
+      "description": "User contacts collection."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkItem" },
+      "description": "Browser bookmarks and installed web app shortcuts."
+    },
+    "/users/{userId}/calc_history/{entryId}": {
+      "schema": { "$ref": "#/entities/CalcHistoryItem" },
+      "description": "Calculator expression and result history."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEventItem" },
+      "description": "Calendar events and reminders."
+    },
+    "/users/{userId}/alarms/{alarmId}": {
+      "schema": { "$ref": "#/entities/AlarmItem" },
+      "description": "Clock alarms."
+    },
+    "/users/{userId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/VirtualFileItem" },
+      "description": "Virtual file manager files and folders."
+    },
+    "/users/{userId}/call_logs/{logId}": {
+      "schema": { "$ref": "#/entities/CallLogItem" },
+      "description": "Virtual phone dial logs."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/MessageItem" },
+      "description": "Virtual SMS conversations and Pro Edu App Mail drafts/threads."
+    }
+  }
+}

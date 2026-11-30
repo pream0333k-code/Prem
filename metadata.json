@@ -1,0 +1,6 @@
+{
+  "name": "Pro Edu",
+  "description": "Pro Edu Complete Virtual Smartphone Simulator with home screen, app drawer, scientific calculator, multi-tab web browser, Google services, network diagnostics, regional settings, and cloud-synced personal apps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

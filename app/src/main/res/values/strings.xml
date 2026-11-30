@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Pro Edu</string>
+    <string name="developer_credit">Developed by Pro Edu</string>
+    <string name="os_title">Pro Edu OS</string>
+    <string name="os_subtitle">Complete Virtual Android Smartphone Simulator</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="create_google_account">Create a Google Account</string>
+    <string name="auth_notice">Sign in with your Google Account via official Google Identity Services to sync your virtual phone profile, notes, contacts, bookmarks, calendar, and settings securely.</string>
+    <string name="search_apps_hint">Search apps...</string>
+    <string name="search_google_hint">Search Google or type URL</string>
+    <string name="region_disclaimer">Virtual Device Region configures simulated locale, timezone, date, currency, and unit formatting only. It does NOT alter your real public network IP address or GPS coordinates.</string>
+    <string name="sms_limitation_notice">Carrier SMS delivery requires telephony/SMS gateway infrastructure. Conversations created here are saved privately in your Pro Edu cloud workspace.</string>
+    <string name="phone_limitation_notice">Cellular voice calling requires carrier SIM hardware. Dialed numbers are logged in your call history and can hand off to the host Android dialer.</string>
+    <string name="play_discovery_notice">Pro Edu Discovery installs verified web applications as home-screen shortcuts. Native Android APK files are not sideloaded inside the simulator.</string>
+</resources>
